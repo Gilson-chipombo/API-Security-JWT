@@ -41,7 +41,28 @@ const users = [
         password: bcrypt.hashSync("12345", 10),
         role: "user"
     },
-]
+];
+
+const saldos = [
+    {
+        number: "935626001",
+        saldo: 12500,
+        bonus_voz: 300,
+        bonus_dados: 2.5
+    },
+    {
+        number: "935626002",
+        saldo: 800,
+        bonus_voz: 0,
+        bonus_dados: 0.1
+    },
+    {
+        number: "935626003",
+        saldo: 3500,
+        bonus_voz: 120,
+        bonus_dados: 1.0
+    }
+];
 
 
 
