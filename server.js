@@ -4,7 +4,7 @@ const helmet  = require('helmet');
 const jwt     = require('jsonwebtoken');
 const cors    = require('cors');
 const rateLimit = require('express-rate-limit');
-const { max } = require('pg/lib/defaults');
+const { max, user } = require('pg/lib/defaults');
 const bcrypt  = require('bcrypt');
 const { number } = require('zod');
 const { id } = require('zod/locales');
@@ -87,6 +87,18 @@ function generateToken(user)
         {expiresIn: "15m"}
     );
 }
+
+function authenticateToken(req, res, next){
+    const token = req.headers.authorization?.split(' ')[1];
+    if (!token) return res.status(401).json({error: "Token required"});
+
+    jwt.verify(token, JWT_SECRET, (error, user) =>{
+        if (error) return res.status(403).json({error: "Token invalid or expired"});
+        req.user = user; // importante para proximas verificacoes
+        next();
+    });
+}
+
 
 
 app.listen(PORT, ()=>{
