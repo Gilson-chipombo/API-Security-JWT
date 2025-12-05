@@ -99,6 +99,34 @@ function authenticateToken(req, res, next){
     });
 }
 
+// Routes
+app.use(loginLimiter);
+app.post('/api/login', (req, res, next) =>{
+    console.log(req.body);
+    
+    const u =  req.body;
+    //console.log("Number"+u.number);
+    {/*
+
+    
+    
+    
+    const user = users.find(u => u.number === number);
+
+    if (!user || !bcrypt.compareSync(password, user.password)) 
+        return res.status(401).json({error: "Invalid credentials"});
+    const token = generateToken(user);
+    res.json({token, message: `Bem vindo ${user.name}!`});
+*/}
+});
+
+app.get('/api/meu-saldo', (req, res) => {
+  const saldo = saldos.find(s => s.number === req.user.number);
+  if (!saldo) return res.status(404).json({ erro: "Saldo não encontrado" });
+
+  const low_balance = saldo.saldo < 1000 || saldo.bonus_dados < 0.5;
+  res.json({ ...saldo, low_balance });
+});
 
 
 app.listen(PORT, ()=>{
