@@ -4,22 +4,27 @@ const helmet  = require('helmet');
 const jwt     = require('jsonwebtoken');
 const cors    = require('cors');
 const rateLimit = require('express-rate-limit');
-const { max, user } = require('pg/lib/defaults');
 const bcrypt  = require('bcrypt');
-const { number } = require('zod');
+//const { number } = require('zod');
 const { id } = require('zod/locales');
+const { token } = require('morgan');
 
 dotenv.config();
+
 
 app = express();
 
 app.use(helmet());
+app.use(express.json({limit: '100kb'}));
 app.use(cors({origin: process.env.CORS_ORIGIN}));
 const PORT = process.env.PORT || 3000;
+const BCRYPT_SALT = parseInt(process.env.BCRY_SALT || '12');
+
+
 
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 5,
+    max: 50,
     message: {error: "Too many trial. Try egain later after 5 minutes"}
 });
 
@@ -28,21 +33,21 @@ const users = [
         id: 1,
         number: "935626001", 
         name: "Gilson",
-        password: bcrypt.hashSync("12345", 10),
+        password: bcrypt.hashSync("12345", BCRYPT_SALT),
         role: "admin"
     },
     {
         id: 2, 
         number: "935626002", 
         name: "Maria",
-        password: bcrypt.hashSync("12345", 10),
+        password: bcrypt.hashSync("12345", BCRYPT_SALT),
         role: "user"
     },
     {
         id: 3, 
         number: "935626003", 
         name: "Joao",
-        password: bcrypt.hashSync("12345", 10),
+        password: bcrypt.hashSync("12345", BCRYPT_SALT),
         role: "user"
     },
 ];
@@ -78,6 +83,7 @@ function generateToken(user)
     const payload = {
         id: user.id,
         name: user.name,
+        number: user.number,
         role: user.role
     };
 
@@ -99,25 +105,18 @@ function authenticateToken(req, res, next){
     });
 }
 
-// Routes
+// Routes 
 app.use(loginLimiter);
 app.post('/api/login', (req, res, next) =>{
-    console.log(req.body);
-    
-    const u =  req.body;
-    //console.log("Number"+u.number);
-    {/*
-
-    
-    
+    const {number, password} = req.body;
     
     const user = users.find(u => u.number === number);
-
-    if (!user || !bcrypt.compareSync(password, user.password)) 
-        return res.status(401).json({error: "Invalid credentials"});
+    if (!user)
+        return res.status(404).json({error: `${number} not found`});
+    if (bcrypt.compareSync(bcrypt.hashSync(password, BCRYPT_SALT), user.password))
+         return res.status(401).json({error: "Invalid Credentials"});
     const token = generateToken(user);
-    res.json({token, message: `Bem vindo ${user.name}!`});
-*/}
+    res.status(200).json({success: "success", token: token});
 });
 
 app.get('/api/meu-saldo', (req, res) => {
