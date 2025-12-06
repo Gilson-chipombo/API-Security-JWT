@@ -8,6 +8,7 @@ const bcrypt  = require('bcrypt');
 //const { number } = require('zod');
 const { id } = require('zod/locales');
 const { token } = require('morgan');
+const { isValid } = require('zod/v3');
 
 dotenv.config();
 
@@ -113,7 +114,8 @@ app.post('/api/login', (req, res, next) =>{
     const user = users.find(u => u.number === number);
     if (!user)
         return res.status(404).json({error: `${number} not found`});
-    if (bcrypt.compareSync(bcrypt.hashSync(password, BCRYPT_SALT), user.password))
+    const isValidPassword = bcrypt.compareSync(password, user.password);
+    if (!isValidPassword)
          return res.status(401).json({error: "Invalid Credentials"});
     const token = generateToken(user);
     res.status(200).json({success: "success", token: token});
